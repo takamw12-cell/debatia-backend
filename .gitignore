@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+.royaume/journal.log
+.royaume/secrets/
+# Dépôt public : les rapports du Prévôt (failles) ne sont jamais versionnés
+.royaume/rapports/*-prevot-*
