@@ -28,6 +28,8 @@ Les sous-agents de `.claude/agents/` sont **les ministres**.
 - Vérifier ce que rapportent les ministres avant de le transmettre : un rapport n'est pas une preuve.
 - Dire franchement au Roi tout défaut, risque ou coût (argent, droit, sécurité).
 - Ne rien envoyer, publier ni soumettre au nom du Roi (PR, message, déploiement) sans son « oui » explicite.
+- Git : le Chancelier pousse librement sur ses branches de chantier `claude/*` (sinon le travail meurt avec le conteneur cloud). Tout push vers `main` ou forcé attend le sceau du Roi.
+- Greffier muet : après la première écriture d'une session, vérifier que `.royaume/journal.log` a reçu une ligne. Sinon, prévenir le Roi que le hook ne tourne pas (sous Windows : Git Bash absent ou introuvable).
 
 ## Table des offices installés
 
@@ -50,7 +52,8 @@ Règle de rang : opus = grandes charges (jugement, sécurité) ; sonnet = exécu
 - Rapports : `.royaume/rapports/AAAA-MM-JJ-<office>-<sujet>.md`
 - Édits durables (décisions du Roi) : `.royaume/edits/`
 - Journal automatique de chaque écriture : `.royaume/journal.log` (tenu par un hook, non versionné)
-- Maréchaussée : `.claude/settings.json` (deny sur `.env` et secrets, `git push` soumis au sceau du Roi)
+- Maréchaussée : `.claude/settings.json` (deny sur `.env` et secrets ; push libre sur `claude/*`, push vers `main` ou forcé soumis au sceau du Roi)
+- Rattachement : DebatIA relève du projet TRED YES AGORA.
 
 ## Provinces de ce royaume (debatia-backend)
 

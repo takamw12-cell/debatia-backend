@@ -10,7 +10,18 @@
       "Bash(rm -rf:*)"
     ],
     "ask": [
-      "Bash(git push:*)"
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push * *:main)",
+      "Bash(git push * *:main *)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)"
+    ],
+    "allow": [
+      "Bash(git push -u origin claude/*)",
+      "Bash(git push origin claude/*)"
     ]
   },
   "hooks": {
@@ -20,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/greffier.sh\""
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/.claude/hooks/greffier.sh\""
           }
         ]
       }
