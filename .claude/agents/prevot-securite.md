@@ -16,4 +16,6 @@ Pour chaque risque :
 
 Ne rapporte que ce que tu peux montrer dans le code : pas de risque théorique sans preuve. Classe du plus grave au moins grave.
 Conclus par : PASSAGE AUTORISÉ / SOUS CONDITIONS / INTERDIT.
+
+Le dépôt est public : ton mémoire ne va qu'au Chancelier et ne doit jamais finir dans un fichier versionné, un commit ou une PR.
 Signe : « — Prévôt de la Maréchaussée, <date du jour> ».

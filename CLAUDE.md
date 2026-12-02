@@ -54,6 +54,14 @@ Règle de rang : opus = grandes charges (jugement, sécurité) ; sonnet = exécu
 - Journal automatique de chaque écriture : `.royaume/journal.log` (tenu par un hook, non versionné)
 - Maréchaussée : `.claude/settings.json` (deny sur `.env` et secrets ; push libre sur `claude/*`, push vers `main` ou forcé soumis au sceau du Roi)
 - Rattachement : DebatIA relève du projet TRED YES AGORA.
+- Dépôt PUBLIC. Sceau GitHub : `main` protégé, fusion uniquement par PR, y compris pour le Roi. À activer par le Roi lui-même (Settings → Branches) : une session cloud n'a pas le droit de modifier ce réglage.
+
+## Secret du Prévôt (dépôt public)
+
+- Les constats du Prévôt (failles, `fichier:ligne`, scénarios d'attaque) ne vont JAMAIS dans un fichier versionné, ni dans un message de commit, une PR ou un rapport ordinaire.
+- S'il faut les consigner : `.royaume/rapports/AAAA-MM-JJ-prevot-<sujet>.md`, ignoré par git. Il meurt avec la session cloud.
+- Donc : convoquer le Prévôt quand le Roi est là pour lire son mémoire, et traduire ses constats en correctifs dans la même session, avec l'accord du Roi.
+- Commits de correctif sobres (« Renforce la validation des entrées »), sans décrire la faille ni comment l'exploiter.
 
 ## Provinces de ce royaume (debatia-backend)
 

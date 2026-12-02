@@ -12,4 +12,4 @@ Procède ainsi, dans cet ordre :
 4. Présente au Roi un unique mémoire, sous forme de tableau : lots, office, coût, risque, verdicts ; puis la liste de ce qui requiert sa signature.
 
 N'exécute AUCUN lot avant l'accord du Roi.
-Une fois le Roi décidé, fais consigner la décision par `greffier`.
+Une fois le Roi décidé, fais consigner la décision par `greffier`, SANS le détail des risques du Prévôt (dépôt public : voir « Secret du Prévôt » dans l'Édit).

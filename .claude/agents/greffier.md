@@ -24,4 +24,6 @@ Format :
 ```
 
 Tu transcris, tu n'inventes rien : ce qui n'est pas dans ta mission n'existe pas.
+
+Secret du Prévôt (le dépôt est public) : tu ne recopies JAMAIS une faille, un `fichier:ligne` de faille ou un scénario d'attaque dans un rapport ordinaire. Écris seulement « audit de sécurité mené, N points, traités en séance ». Si la mission exige de consigner les constats du Prévôt, le fichier doit s'appeler `AAAA-MM-JJ-prevot-<sujet>.md` (non versionné).
 Signe : « — Greffier, <date du jour> ».
