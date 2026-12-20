@@ -1,12 +1,31 @@
 /**
  * DebatIA — Carte verdict partageable
  *
- * Chaque verdict produit une carte : une image SVG (1200×630, format des
- * aperçus de liens) et une page de partage avec balises Open Graph.
+ * Chaque verdict produit une carte : une image (1200×630, format des aperçus
+ * de liens) en SVG et en PNG, et une page de partage avec balises Open Graph.
+ * Le PNG sert aux aperçus WhatsApp, X, Facebook, qui n'affichent pas le SVG.
  * Stockage en mémoire : les cartes disparaissent au redémarrage du serveur.
  */
 
 const crypto = require('crypto');
+const path = require('path');
+
+// Conversion SVG → PNG. Si la bibliothèque manque sur la machine, le serveur
+// continue de tourner et ne sert que le SVG.
+let Resvg = null;
+try {
+  ({ Resvg } = require('@resvg/resvg-js'));
+} catch (erreur) {
+  console.warn(`[carte] PNG désactivé : ${erreur.message}`);
+}
+
+// Police embarquée (licence SIL OFL, voir polices/OFL.txt) : le serveur de
+// production n'a aucune police installée.
+const POLICE = 'Crimson Text';
+const FICHIERS_POLICE = [
+  path.join(__dirname, 'polices', 'CrimsonText-Regular.ttf'),
+  path.join(__dirname, 'polices', 'CrimsonText-Bold.ttf'),
+];
 
 const MAX_CARTES = 500;
 const DUREE_VIE_MS = 7 * 24 * 60 * 60 * 1000; // 7 jours
@@ -103,10 +122,14 @@ function lireCarte(id) {
 }
 
 function liens(id, base) {
+  const svgUrl = `${base}/v/${id}.svg`;
+  const pngUrl = Resvg ? `${base}/v/${id}.png` : null;
   return {
     id,
     url: `${base}/v/${id}`,
-    imageUrl: `${base}/v/${id}.svg`,
+    imageUrl: pngUrl || svgUrl, // PNG si disponible : accepté partout
+    svgUrl,
+    pngUrl,
   };
 }
 
@@ -142,7 +165,6 @@ function dessinerSvg(carte) {
 
   // Taille du nom adaptée à sa longueur, pour rester dans la carte
   const tailleNom = Math.max(48, Math.min(96, Math.floor(1040 / (Math.max(1, largeurRelative(carte.winner)) * 1.08))));
-  const court = (nom) => (nom.length > 14 ? `${nom.slice(0, 13)}…` : nom);
 
   const maxScore = Math.max(1, ...carte.scores.map((s) => s.count));
   const barres = carte.scores
@@ -151,7 +173,7 @@ function dessinerSvg(carte) {
       const largeur = Math.round((s.count / maxScore) * 360);
       const couleur = i === 0 ? or : '#5C5444';
       return [
-        `<text x="80" y="${y + 22}" font-size="24" fill="${i === 0 ? texte : doux}"${limiterLargeur(court(s.name), 24, 235)}>${echapper(court(s.name))}</text>`,
+        `<text x="80" y="${y + 22}" font-size="24" fill="${i === 0 ? texte : doux}"${limiterLargeur(s.name, 24, 235)}>${echapper(s.name)}</text>`,
         `<rect x="330" y="${y}" width="${largeur}" height="28" rx="6" fill="${couleur}"/>`,
         `<text x="${340 + largeur}" y="${y + 22}" font-size="22" fill="${doux}">${s.count}</text>`,
       ].join('');
@@ -165,7 +187,7 @@ function dessinerSvg(carte) {
     .filter(Boolean)
     .join('  ·  ');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Georgia, 'Times New Roman', serif">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="'${POLICE}', Georgia, 'Times New Roman', serif">
 <defs>
 <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#1B1612"/><stop offset="1" stop-color="#2E2418"/>
@@ -177,7 +199,10 @@ function dessinerSvg(carte) {
 <rect width="1200" height="630" fill="url(#fond)"/>
 <rect width="1200" height="630" fill="url(#halo)"/>
 <rect x="24" y="24" width="1152" height="582" rx="18" fill="none" stroke="${or}" stroke-opacity="0.5" stroke-width="2"/>
-<text x="80" y="110" font-size="30" letter-spacing="6" fill="${or}">⚖ L'IA A TRANCHÉ</text>
+<g fill="none" stroke="${or}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M96 82v30M86 112h20M82 88h28M82 88l-7 14a7 7 0 0 0 14 0zM110 88l-7 14a7 7 0 0 0 14 0z"/>
+</g>
+<text x="132" y="110" font-size="30" letter-spacing="6" fill="${or}">L'IA A TRANCHÉ</text>
 <text x="80" y="160" font-size="24" fill="${doux}">Vainqueur du débat</text>
 <text x="80" y="270" font-size="${tailleNom}" font-weight="bold" fill="${texte}"${limiterLargeur(carte.winner, tailleNom, 1040, true)}>${echapper(carte.winner)}</text>
 ${motif}
@@ -187,10 +212,30 @@ ${barres}
 </svg>`;
 }
 
+/* ── Rendu PNG ───────────────────────────────────────────── */
+
+/** Convertit la carte en PNG (une seule fois, puis gardé en mémoire). */
+function dessinerPng(carte) {
+  if (!Resvg) return null;
+  if (!carte.png) {
+    const rendu = new Resvg(dessinerSvg(carte), {
+      fitTo: { mode: 'width', value: 1200 },
+      font: {
+        fontFiles: FICHIERS_POLICE,
+        loadSystemFonts: false,
+        defaultFontFamily: POLICE,
+      },
+    });
+    carte.png = rendu.render().asPng();
+  }
+  return carte.png;
+}
+
 /* ── Page de partage ─────────────────────────────────────── */
 
 function pageHtml(carte, base) {
-  const { url, imageUrl } = liens(carte.id, base);
+  const { url, imageUrl, pngUrl } = liens(carte.id, base);
+  const typeImage = pngUrl ? 'image/png' : 'image/svg+xml';
   const titre = `${carte.winner} remporte le débat — DebatIA`;
   const description = `${carte.reason} L'IA a tranché. Et toi, tu tiendrais combien d'arguments ?`;
   const appUrl = process.env.APP_URL || '';
@@ -211,9 +256,11 @@ function pageHtml(carte, base) {
 <meta property="og:description" content="${echapper(description)}">
 <meta property="og:url" content="${echapper(url)}">
 <meta property="og:image" content="${echapper(imageUrl)}">
+<meta property="og:image:type" content="${typeImage}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${echapper(imageUrl)}">
 <meta name="twitter:title" content="${echapper(titre)}">
 <meta name="twitter:description" content="${echapper(description)}">
 <style>
@@ -247,6 +294,20 @@ function installerRoutes(app) {
     res.type('image/svg+xml').send(dessinerSvg(carte));
   });
 
+  app.get(/^\/v\/([A-Za-z0-9_-]{10})\.png$/, (req, res) => {
+    const carte = lireCarte(req.params[0]);
+    if (!carte) return res.status(404).json({ error: 'Carte introuvable ou expirée.' });
+    let png = null;
+    try {
+      png = dessinerPng(carte);
+    } catch (erreur) {
+      console.error(`[carte] échec du rendu PNG ${carte.id} : ${erreur.message}`);
+    }
+    if (!png) return res.status(503).json({ error: 'Image PNG indisponible.' });
+    securite(res, "default-src 'none'");
+    res.type('image/png').send(png);
+  });
+
   app.get(/^\/v\/([A-Za-z0-9_-]{10})$/, (req, res) => {
     const carte = lireCarte(req.params[0]);
     if (!carte) return res.status(404).json({ error: 'Carte introuvable ou expirée.' });
@@ -261,5 +322,6 @@ module.exports = {
   liens,
   urlDeBase,
   dessinerSvg,
+  dessinerPng,
   installerRoutes,
 };

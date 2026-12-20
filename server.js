@@ -112,7 +112,7 @@ app.get('/', (req, res) => {
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-// Cartes verdict partageables : /v/:id (page) et /v/:id.svg (image)
+// Cartes verdict partageables : /v/:id (page), /v/:id.png et /v/:id.svg (images)
 carteVerdict.installerRoutes(app);
 
 app.get('/rooms/:roomId', (req, res) => {
@@ -140,7 +140,7 @@ const io = new Server(server, {
 
 /**
  * Rend un verdict, crée sa carte partageable et l'envoie à la salle.
- * Le verdict reçu par le front contient `share: { id, url, imageUrl }`.
+ * Le verdict reçu par le front contient `share: { id, url, imageUrl, svgUrl, pngUrl }`.
  */
 function emettreVerdict(socket, roomId, delaiMs = 0) {
   const verdict = rendreVerdict(roomId);
