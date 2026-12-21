@@ -7,6 +7,7 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
+const carteVerdict = require('./carte-verdict');
 
 const PORT = process.env.PORT || 3000;
 const MAX_JOUEURS = 10;
@@ -16,12 +17,12 @@ const MIN_JOUEURS = 2;
    ÉTAT EN MÉMOIRE
    ═══════════════════════════════════════════════════════════ */
 
-// salles : Map<roomId, { players: Map<socketId, joueur>, arguments: [], createdAt }>
+// salles : Map<roomId, { players: Map<socketId, joueur>, arguments: [], combos: {}, createdAt }>
 const salles = new Map();
 
 function getSalle(roomId) {
   if (!salles.has(roomId)) {
-    salles.set(roomId, { players: new Map(), arguments: [], createdAt: Date.now() });
+    salles.set(roomId, { players: new Map(), arguments: [], combos: {}, createdAt: Date.now() });
   }
   return salles.get(roomId);
 }
@@ -111,6 +112,9 @@ app.get('/', (req, res) => {
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
+// Cartes verdict partageables : /v/:id (page), /v/:id.png et /v/:id.svg (images)
+carteVerdict.installerRoutes(app);
+
 app.get('/rooms/:roomId', (req, res) => {
   const roomId = String(req.params.roomId).toLowerCase();
   const salle = salles.get(roomId);
@@ -133,6 +137,26 @@ const io = new Server(server, {
   pingTimeout: 25000,
   pingInterval: 10000,
 });
+
+/**
+ * Rend un verdict, crée sa carte partageable et l'envoie à la salle.
+ * Le verdict reçu par le front contient `share: { id, url, imageUrl, svgUrl, pngUrl }`.
+ */
+function emettreVerdict(socket, roomId, delaiMs = 0) {
+  const verdict = rendreVerdict(roomId);
+  if (!verdict) return null;
+
+  const salle = salles.get(roomId);
+  const carte = carteVerdict.creerCarte(verdict, { combos: salle ? salle.combos : {} });
+  verdict.share = carteVerdict.liens(carte.id, carteVerdict.urlDeBase(socket.handshake.headers));
+
+  const envoyer = () => io.to(roomId).emit('verdict', verdict);
+  if (delaiMs > 0) setTimeout(envoyer, delaiMs);
+  else envoyer();
+
+  console.log(`[verdict] ${roomId} → ${verdict.winner} · carte ${carte.id}`);
+  return verdict;
+}
 
 function quitterSalle(socket) {
   const { roomId, playerName } = socket.data;
@@ -264,16 +288,13 @@ io.on('connection', (socket) => {
         count: 3,
         message: `${playerName} enchaîne trois arguments sans faillir.`,
       });
+      salle.combos[playerName] = (salle.combos[playerName] || 0) + 1;
       console.log(`[combo] ${roomId} · ${playerName}`);
     }
 
     /* Verdict automatique tous les 6 arguments */
     if (salle.arguments.length > 0 && salle.arguments.length % 6 === 0) {
-      const verdict = rendreVerdict(roomId);
-      if (verdict) {
-        io.to(roomId).emit('verdict', verdict);
-        console.log(`[verdict] ${roomId} → ${verdict.winner}`);
-      }
+      emettreVerdict(socket, roomId);
     }
   });
 
@@ -307,18 +328,14 @@ io.on('connection', (socket) => {
     });
 
     // Le joker déclenche un verdict immédiat
-    const verdict = rendreVerdict(roomId);
-    if (verdict) {
-      setTimeout(() => io.to(roomId).emit('verdict', verdict), 1500);
-    }
+    emettreVerdict(socket, roomId, 1500);
   });
 
   /* ── Demande de verdict manuelle ────────────────────────── */
   socket.on('request-verdict', () => {
     const roomId = socket.data.roomId;
     if (!roomId) return;
-    const verdict = rendreVerdict(roomId);
-    if (verdict) io.to(roomId).emit('verdict', verdict);
+    emettreVerdict(socket, roomId);
   });
 
   socket.on('disconnect', () => {
