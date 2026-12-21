@@ -14,7 +14,7 @@
 ## Phase Status
 | Phase | Skill | Status | Artifact | Date |
 |---|---|---|---|---|
-| 1 Find the real job | jobs-to-be-done | pending | CUSTOMER.md | |
+| 1 Find the real job | jobs-to-be-done | in-progress | CUSTOMER.md | 2026-12-21 |
 | 2 Validate the job (GATE) | mom-test | pending | CUSTOMER.md | |
 | 3 Test riskiest assumption | design-sprint | pending | EXPERIMENTS.md | |
 | 4 Smallest MVP + BML loop | lean-startup | pending | PRODUCT.md, EXPERIMENTS.md | |
@@ -32,7 +32,10 @@ Statuses: pending · in-progress · awaiting-evidence · done · deferred: <reas
 |---|---|---|---|
 | 2026-12-21 | Intake | Premier client visé : étudiants entre amis | Choix du fondateur ; accès direct via la FH Aachen et la communauté TRED / YES |
 | 2026-12-21 | Intake | Phases 5 à 10 reportées jusqu'au verdict de la phase 2 | Pas de stratégie sur une demande non validée |
+| 2026-12-21 | 1 | Job retenu : B, « s'amuser à s'affronter » entre amis | Revient chaque semaine et correspond à la cible ; le job A (trancher) est trop rare, le job C (s'entraîner) vise les clubs et les écoles |
+| 2026-12-21 | 1 | Concurrent à battre en premier : les jeux de soirée en ligne | C'est ce que le groupe lance aujourd'hui à la place |
 
 ## Next Actions
-- [ ] Confirmer le plan des phases (fondateur)
-- [ ] Phase 1 : choisir l'énoncé du « job » (fondateur + Claude)
+- [x] Confirmer le plan des phases (fondateur)
+- [x] Phase 1 : choisir l'énoncé du « job » (fondateur + Claude)
+- [ ] Phase 1 : valider le brouillon de `docs/CUSTOMER.md` (fondateur)
