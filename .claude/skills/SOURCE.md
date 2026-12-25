@@ -9,3 +9,5 @@ The Mom Test, The Cold Start Problem, Contagious, Hooked, etc.). Les livres rest
 de leurs auteurs. Les liens Amazon des fichiers portent le code d'affiliation de Wondel.ai.
 
 Mise à jour : recloner le dépôt source et recopier les dossiers de skills (pas `docs/`, `plugins/`, `scripts/`).
+
+Exception : `verify`, `routine-hebdo` et `init-principes` sont des skills maison, écrits pour ce dépôt le 2026-12-25. Ils ne viennent pas de wondelai/skills.
