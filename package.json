@@ -4,7 +4,9 @@
   "description": "Serveur de debat vocal multijoueur DebatIA",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "verify": "node scripts/verify.js",
+    "test": "node scripts/verify.js"
   },
   "engines": {
     "node": ">=20"
@@ -12,5 +14,8 @@
   "dependencies": {
     "express": "^4.21.2",
     "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
   }
 }
