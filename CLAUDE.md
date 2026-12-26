@@ -19,7 +19,7 @@ Serveur de débat vocal à plusieurs (Node.js, Express, Socket.io), déployé su
 
 ## Vérification
 
-`npm run verify` démarre le vrai serveur sur un port libre et joue une partie complète avec de vrais clients Socket.io : 22 contrôles, une ligne OK ou ÉCHEC chacun, code de sortie 0 si tout passe. À lancer avant tout commit. Tout nouveau comportement y ajoute son contrôle.
+`npm run verify` démarre le vrai serveur sur un port libre et joue une partie complète avec de vrais clients Socket.io : 22 contrôles, une ligne OK ou ÉCHEC chacun, code de sortie 0 si tout passe. À lancer avant tout commit. Tout nouveau comportement y ajoute son contrôle. GitHub la relance sur chaque pull request et sur `main` (`.github/workflows/verify.yml`).
 
 ## Chiffres à tenir
 
