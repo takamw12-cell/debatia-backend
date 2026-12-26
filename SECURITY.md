@@ -23,7 +23,7 @@ Règles à tenir dans ce dépôt. Il est public : tout ce qui y entre est lisibl
 
 - Les versions sont figées par `package-lock.json`.
 - Une dépendance nouvelle se justifie en une phrase dans le commit.
-- `main` part en production : on n'y arrive que par pull request, après `npm run verify`.
+- `main` part en production. Règle à tenir : on n'y pousse jamais directement, on passe par une pull request, après `npm run verify`. GitHub ne l'impose pas tant que la branche n'est pas protégée.
 
 ## Failles
 
